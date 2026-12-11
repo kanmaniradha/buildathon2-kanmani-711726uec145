@@ -1,24 +1,38 @@
 import streamlit as st
 
+st.set_page_config(page_title="BMI Calculator", page_icon="💪")
+
 st.title("💪 BMI Calculator")
 st.write("Find out your Body Mass Index in seconds.")
-import streamlit as st
 
-st.title("BMI Calculator")
+name = st.text_input("Your name")
+col1, col2 = st.columns(2)
+height_cm = col1.number_input("Height (cm)", min_value=100, max_value=250, value=170)
+weight_kg = col2.number_input("Weight (kg)", min_value=20, max_value=200, value=65)
 
-weight = st.number_input("Weight (kg)", min_value=1.0, value=60.0)
-height = st.number_input("Height (cm)", min_value=50.0, value=165.0)
-
-if st.button("Calculate BMI"):
-    bmi = weight / (height / 100) ** 2
-    st.write(f"Your BMI: {bmi:.1f}")
+if st.button("Calculate my BMI"):
+    bmi = weight_kg / (height_cm / 100) ** 2
 
     if bmi < 18.5:
-        st.warning("Underweight")
+        category, tip = "Underweight", "Add healthy calories: nuts, milk, eggs."
+        st.warning(f"{name}, your BMI is {bmi:.1f}: {category}")
     elif bmi < 25:
-        st.success("Normal")
+        category, tip = "Normal", "Great! Keep up the activity and balanced food."
+        st.success(f"{name}, your BMI is {bmi:.1f}: {category}")
+        st.balloons()
     elif bmi < 30:
-        st.warning("Overweight")
+        category, tip = "Overweight", "Try a 30-minute walk every day."
+        st.warning(f"{name}, your BMI is {bmi:.1f}: {category}")
     else:
-        st.error("Obese")
-        
+        category, tip = "Obese", "Talk to a doctor about a healthy plan."
+        st.error(f"{name}, your BMI is {bmi:.1f}: {category}")
+
+    m1, m2 = st.columns(2)
+    m1.metric("BMI", f"{bmi:.1f}")
+    m2.metric("Category", category)
+    st.info(f"💡 Tip: {tip}")
+
+with st.sidebar:
+    st.header("BMI ranges")
+    st.table({"Category": ["Underweight", "Normal", "Overweight", "Obese"],
+              "BMI": ["< 18.5", "18.5 – 24.9", "25 – 29.9", "30+"]})
